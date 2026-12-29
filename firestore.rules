@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Users collection: protect role escalation
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && (!('role' in request.resource.data) || request.resource.data.role == 'customer');
+      allow update: if (isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Menu items: public read, admin write
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Pre-orders: public create with strict Pending status, admin manages status
+    match /orders/{orderId} {
+      allow create: if request.resource.data.status == 'Pending'
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 2
+        && request.resource.data.customerPhone is string
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0;
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Customer leads: public create with explicit consent, admin read/manage
+    match /customer_leads/{leadId} {
+      allow create: if request.resource.data.consent == true
+        && request.resource.data.name is string
+        && request.resource.data.phone is string;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Loyalty accounts: owner read, only admin/Cloud Functions modify stamps & rewards
+    match /loyalty_accounts/{accountId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.stamps == 0
+        && request.resource.data.totalMeals == 0
+        && request.resource.data.rewardsRedeemed == 0;
+      allow update, delete: if isAdmin();
+    }
+
+    // Loyalty transactions: owner read, admin write
+    match /loyalty_transactions/{txId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Festival campaigns: admin only
+    match /festival_campaigns/{campaignId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Customer feedback: public reads only approved reviews; public creates pending only
+    match /feedback/{feedbackId} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.overallRating >= 1
+        && request.resource.data.overallRating <= 5;
+      allow update, delete: if isAdmin();
+    }
+
+    // Gallery: public read, admin write
+    match /gallery/{imageId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Restaurant settings (hours, today's special, loyalty config): public read, admin write
+    match /restaurant_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

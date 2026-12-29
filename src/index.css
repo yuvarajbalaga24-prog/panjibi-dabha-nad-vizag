@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+.telugu-text {
+  font-family: 'Noto Sans Telugu', sans-serif;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-3 text-sm font-semibold text-white shadow-glow transition-all duration-200 hover:bg-brand-red hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-6 py-3 text-sm font-semibold text-brand-brown shadow-warm transition-all duration-200 hover:bg-brand-orange hover:text-white active:scale-[0.98];
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand-orange px-6 py-2.5 text-sm font-semibold text-brand-orange transition-all duration-200 hover:bg-brand-orange hover:text-white;
+}
+
+.card-surface {
+  @apply rounded-2xl bg-white shadow-warm border border-amber-900/10 transition-all duration-300;
+}
+
+.input-field {
+  @apply w-full rounded-xl border border-amber-900/20 bg-white px-4 py-2.5 text-sm text-brand-brown placeholder:text-brand-brown/40 focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20;
+}

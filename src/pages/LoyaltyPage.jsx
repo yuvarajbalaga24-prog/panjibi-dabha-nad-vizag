@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { Award, Gift, Star, LogOut, Cake, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
-import { isFirebaseConfigured } from '../firebase/config';
+import { isSupabaseConfigured } from '../supabase/client';
 import {
   fetchOrCreateLoyaltyAccount,
   fetchUserLoyaltyTransactions,
-} from '../firebase/dbService';
+} from '../supabase/dbService';
 import { isValidIndianPhone } from '../utils/whatsapp';
 
 export default function LoyaltyPage() {
@@ -20,7 +20,7 @@ export default function LoyaltyPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!user || !isFirebaseConfigured) {
+    if (!user || !isSupabaseConfigured) {
       setAccount(null);
       setTransactions([]);
       return;
@@ -32,8 +32,8 @@ export default function LoyaltyPage() {
   async function handleAuth(e) {
     e.preventDefault();
     setError('');
-    if (!isFirebaseConfigured) {
-      setError('Firebase is not configured in .env yet. Connect Firebase to enable Loyalty accounts.');
+    if (!isSupabaseConfigured) {
+      setError('Supabase is not configured in .env yet. Connect Supabase to enable Loyalty accounts.');
       return;
     }
     if (authMode === 'register' && form.phone && !isValidIndianPhone(form.phone)) {

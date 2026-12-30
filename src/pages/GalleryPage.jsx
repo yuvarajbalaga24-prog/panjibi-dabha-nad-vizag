@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, ZoomIn } from 'lucide-react';
-import { fetchGalleryItems } from '../firebase/dbService';
+import { fetchGalleryItems } from '../supabase/dbService';
 
 export default function GalleryPage() {
   const [items, setItems] = useState([]);

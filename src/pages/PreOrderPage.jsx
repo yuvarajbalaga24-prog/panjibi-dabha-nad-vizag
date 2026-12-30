@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { createPreOrder } from '../firebase/dbService';
-import { isFirebaseConfigured } from '../firebase/config';
+import { createPreOrder } from '../supabase/dbService';
+import { isSupabaseConfigured } from '../supabase/client';
 import {
   buildWhatsAppUrl,
   formatOrderWhatsAppMessage,
@@ -52,9 +52,9 @@ export default function PreOrderPage() {
       setError('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
-    if (!isFirebaseConfigured) {
+    if (!isSupabaseConfigured) {
       setError(
-        'Firebase backend is not configured in .env yet. You can still place your order directly via WhatsApp below.'
+        'Supabase backend is not configured in .env yet. You can still place your order directly via WhatsApp below.'
       );
       return;
     }

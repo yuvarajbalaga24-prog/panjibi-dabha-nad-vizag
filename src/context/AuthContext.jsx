@@ -1,13 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  updateProfile,
-} from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db, isFirebaseConfigured } from '../firebase/config';
+import { supabase, isSupabaseConfigured } from '../supabase/client';
 
 const AuthContext = createContext(null);
 
@@ -16,64 +8,86 @@ export function AuthProvider({ children }) {
   const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+  async function loadUserProfile(authUser) {
+    if (!authUser || !supabase) {
+      setUser(null);
+      setUserRole(null);
       setLoading(false);
       return;
     }
 
-    const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (!firebaseUser) {
-        setUser(null);
-        setUserRole(null);
-        setLoading(false);
-        return;
+    const enrichedUser = {
+      ...authUser,
+      uid: authUser.id,
+      displayName: authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Guest',
+    };
+    setUser(enrichedUser);
+
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+      if (profile?.full_name) {
+        enrichedUser.displayName = profile.full_name;
+        setUser({ ...enrichedUser });
       }
-      setUser(firebaseUser);
-      try {
-        const tokenRes = await firebaseUser.getIdTokenResult();
-        if (tokenRes.claims?.admin === true) {
-          setUserRole('admin');
-        } else if (db) {
-          const userSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
-          setUserRole(userSnap.exists() ? userSnap.data().role || 'customer' : 'customer');
-        } else {
-          setUserRole('customer');
-        }
-      } catch {
-        setUserRole('customer');
-      } finally {
-        setLoading(false);
-      }
+      setUserRole(profile?.role || 'customer');
+    } catch {
+      setUserRole('customer');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setLoading(false);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      loadUserProfile(session?.user || null);
     });
 
-    return () => unsub();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      loadUserProfile(session?.user || null);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   async function login(email, password) {
-    if (!auth) throw new Error('Firebase Auth is not configured.');
-    return signInWithEmailAndPassword(auth, email, password);
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data.user;
   }
 
   async function registerCustomer({ name, email, password, phone, birthday }) {
-    if (!auth || !db) throw new Error('Firebase is not configured.');
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(cred.user, { displayName: name });
-    await setDoc(doc(db, 'users', cred.user.uid), {
-      uid: cred.user.uid,
-      name,
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { data, error } = await supabase.auth.signUp({
       email,
-      phone: phone || '',
-      birthday: birthday || '',
-      role: 'customer',
-      createdAt: serverTimestamp(),
+      password,
+      options: {
+        data: {
+          full_name: name,
+          phone: phone || '',
+          birthday: birthday || '',
+        },
+      },
     });
-    return cred.user;
+    if (error) throw error;
+    return data.user;
   }
 
   async function logout() {
-    if (!auth) return;
-    await signOut(auth);
+    if (!supabase) return;
+    await supabase.auth.signOut();
   }
 
   return (

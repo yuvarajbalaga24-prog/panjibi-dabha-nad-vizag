@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { fetchRestaurantSettings } from '../firebase/dbService';
+import { fetchRestaurantSettings } from '../supabase/dbService';
 import { DEFAULT_OPENING_HOURS, DEFAULT_TODAYS_SPECIAL } from '../data/restaurantData';
 import { getLiveOpenStatus } from '../utils/hours';
 

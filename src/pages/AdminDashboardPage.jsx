@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
-import { isFirebaseConfigured } from '../firebase/config';
+import { isSupabaseConfigured } from '../supabase/client';
 import {
   FESTIVAL_LIST,
   MENU_CATEGORIES,
@@ -55,7 +55,7 @@ import {
   addGalleryItem,
   deleteGalleryItem,
   fetchAllUsers,
-} from '../firebase/dbService';
+} from '../supabase/dbService';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -136,7 +136,7 @@ export default function AdminDashboardPage() {
   }, [todaysSpecial, openingHours, loyaltyRules]);
 
   async function loadAllAdminData() {
-    if (!isFirebaseConfigured || !isAdmin) return;
+    if (!isSupabaseConfigured || !isAdmin) return;
     const [m, o, l, u, la, c, f, g] = await Promise.all([
       fetchMenuItems(),
       fetchAllOrders(),
@@ -177,19 +177,17 @@ export default function AdminDashboardPage() {
     return <div className="p-16 text-center text-sm">Checking administrator session...</div>;
   }
 
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
         <div className="card-surface p-8 space-y-4">
           <div className="flex items-center gap-2 text-brand-red font-bold">
             <AlertTriangle className="h-6 w-6" />
-            <h1 className="font-display text-2xl">Firebase Configuration Required</h1>
+            <h1 className="font-display text-2xl">Supabase Configuration Required</h1>
           </div>
           <p className="text-sm text-brand-brown/80">
-            To protect the Admin Dashboard with real Firebase Authentication and Cloud Firestore,
-            configure your <code>.env</code> file using <code>.env.example</code> and create an
-            admin user in Firebase Auth with <code>role: "admin"</code> in the <code>users</code>{' '}
-            collection (or custom claim <code>admin: true</code>).
+            Configure <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>{' '}
+            in your <code>.env</code> file to enable the Admin Dashboard.
           </p>
         </div>
       </div>
@@ -1222,7 +1220,7 @@ export default function AdminDashboardPage() {
                   <strong>Contact / WhatsApp Ordering:</strong> {RESTAURANT_INFO.phoneDisplay}
                 </p>
                 <p>
-                  <strong>Firebase Backend:</strong>{' '}
+                  <strong>Supabase Backend:</strong>{' '}
                   <span className="font-bold text-emerald-700">Connected</span>
                 </p>
                 <p>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, QrCode, Info } from 'lucide-react';
 import { MENU_CATEGORIES } from '../data/restaurantData';
-import { fetchMenuItems } from '../firebase/dbService';
+import { fetchMenuItems } from '../supabase/dbService';
 import MenuCard from '../components/MenuCard';
 import QrMenuModal from '../components/QrMenuModal';
 

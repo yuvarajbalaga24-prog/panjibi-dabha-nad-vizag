@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantData';
 import { useSettings } from '../context/SettingsContext';
-import { fetchMenuItems, fetchApprovedFeedback } from '../firebase/dbService';
+import { fetchMenuItems, fetchApprovedFeedback } from '../supabase/dbService';
 import { isSpecialActive } from '../utils/hours';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import MenuCard from '../components/MenuCard';

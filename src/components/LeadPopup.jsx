@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { X, Gift, CheckCircle2, AlertCircle } from 'lucide-react';
-import { submitCustomerLead, unsubscribeCustomerLead } from '../firebase/dbService';
+import { submitCustomerLead, unsubscribeCustomerLead } from '../supabase/dbService';
 import { isValidIndianPhone, normalizeIndianPhone10 } from '../utils/whatsapp';
-import { isFirebaseConfigured } from '../firebase/config';
+import { isSupabaseConfigured } from '../supabase/client';
 
 const SESSION_KEY = 'ndcp_lead_popup_seen';
 
@@ -55,10 +55,10 @@ export default function LeadPopup() {
     }
 
     if (mode === 'unsubscribe') {
-      if (!isFirebaseConfigured) {
+      if (!isSupabaseConfigured) {
         setStatus({
           type: 'error',
-          message: 'Firebase is not configured yet. Please contact +91 77993 34695 to unsubscribe.',
+          message: 'Supabase is not configured yet. Please contact +91 77993 34695 to unsubscribe.',
         });
         return;
       }
@@ -89,10 +89,10 @@ export default function LeadPopup() {
       return;
     }
 
-    if (!isFirebaseConfigured) {
+    if (!isSupabaseConfigured) {
       setStatus({
         type: 'error',
-        message: 'Firebase backend is not configured in .env yet. Connect Firebase to save leads.',
+        message: 'Supabase backend is not configured in .env yet. Connect Supabase to save leads.',
       });
       return;
     }

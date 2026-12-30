@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Star, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurantData';
-import { fetchApprovedFeedback, submitCustomerFeedback } from '../firebase/dbService';
-import { isFirebaseConfigured } from '../firebase/config';
+import { fetchApprovedFeedback, submitCustomerFeedback } from '../supabase/dbService';
+import { isSupabaseConfigured } from '../supabase/client';
 
 function StarSelector({ label, value, onChange }) {
   return (
@@ -55,10 +55,10 @@ export default function FeedbackPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setStatus({ type: '', message: '' });
-    if (!isFirebaseConfigured) {
+    if (!isSupabaseConfigured) {
       setStatus({
         type: 'error',
-        message: 'Firebase is not configured in .env yet. Connect Firebase to store feedback.',
+        message: 'Supabase is not configured in .env yet. Connect Supabase to store feedback.',
       });
       return;
     }

@@ -175,6 +175,23 @@ export async function saveLoyaltyRules(rules) {
   if (error) throw error;
 }
 
+export const ORDER_STATUS_OPTIONS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'accepted', label: 'Accepted' },
+  { value: 'preparing', label: 'Preparing' },
+  { value: 'ready_for_pickup', label: 'Ready for Pickup' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+export const ORDER_STATUS_LABELS = Object.fromEntries(
+  ORDER_STATUS_OPTIONS.map((o) => [o.value, o.label])
+);
+
+export function formatOrderStatus(status) {
+  const key = String(status || 'pending').toLowerCase();
+  return ORDER_STATUS_LABELS[key] || status;
+}
+
 // --- ORDERS (Server-side price verification via RPC) ---
 export async function createPreOrder(orderData) {
   requireDb();
@@ -229,7 +246,8 @@ export async function fetchAllOrders() {
 
 export async function updateOrderStatus(orderId, status) {
   requireDb();
-  const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
+  const normalized = String(status || '').toLowerCase();
+  const { error } = await supabase.from('orders').update({ status: normalized }).eq('id', orderId);
   if (error) throw error;
 }
 

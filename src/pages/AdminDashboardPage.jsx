@@ -55,6 +55,7 @@ import {
   addGalleryItem,
   deleteGalleryItem,
   fetchAllUsers,
+  ORDER_STATUS_OPTIONS,
 } from '../supabase/dbService';
 
 const TABS = [
@@ -72,14 +73,7 @@ const TABS = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-const ORDER_STATUSES = [
-  'Pending',
-  'Accepted',
-  'Preparing',
-  'Ready for Pickup',
-  'Completed',
-  'Cancelled',
-];
+const ORDER_STATUSES = ORDER_STATUS_OPTIONS;
 
 export default function AdminDashboardPage() {
   const { user, isAdmin, loading, login, logout } = useAuth();
@@ -240,8 +234,12 @@ export default function AdminDashboardPage() {
   }
 
   // Stats
-  const pendingOrdersCount = orders.filter((o) => o.status === 'Pending').length;
-  const completedOrdersCount = orders.filter((o) => o.status === 'Completed').length;
+  const pendingOrdersCount = orders.filter(
+    (o) => String(o.status || '').toLowerCase() === 'pending'
+  ).length;
+  const completedOrdersCount = orders.filter(
+    (o) => String(o.status || '').toLowerCase() === 'ready_for_pickup'
+  ).length;
   const totalRewardsRedeemed = loyaltyAccounts.reduce(
     (sum, a) => sum + Number(a.rewardsRedeemed || 0),
     0
@@ -252,7 +250,7 @@ export default function AdminDashboardPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      setBanner('Uploading image to Firebase Storage...');
+      setBanner('Uploading image to Supabase Storage...');
       const url = await uploadImageFile(file, folder);
       onUrl(url);
       setBanner('Image uploaded successfully.');
@@ -638,16 +636,21 @@ export default function AdminDashboardPage() {
                           {order.orderCode}
                         </span>
                         <select
-                          value={order.status}
+                          value={String(order.status || 'pending').toLowerCase()}
                           onChange={async (e) => {
-                            await updateOrderStatus(order.id, e.target.value);
-                            loadAllAdminData();
+                            try {
+                              await updateOrderStatus(order.id, e.target.value);
+                              setBanner(`Order ${order.orderCode} status updated.`);
+                              await loadAllAdminData();
+                            } catch (err) {
+                              setBanner(`Failed to update order status: ${err.message}`);
+                            }
                           }}
                           className="rounded-lg border border-amber-900/20 bg-white px-2.5 py-1 font-semibold"
                         >
                           {ORDER_STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                              {s}
+                            <option key={s.value} value={s.value}>
+                              {s.label}
                             </option>
                           ))}
                         </select>

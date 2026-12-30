@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { createPreOrder } from '../supabase/dbService';
+import { createPreOrder, formatOrderStatus } from '../supabase/dbService';
 import { isSupabaseConfigured } from '../supabase/client';
 import {
   buildWhatsAppUrl,
@@ -77,7 +77,12 @@ export default function PreOrderPage() {
         estimatedTotal: totalAmount,
       };
       const res = await createPreOrder(payload);
-      setConfirmedOrder({ ...payload, ...res, status: 'Pending' });
+      setConfirmedOrder({
+        ...payload,
+        ...res,
+        estimatedTotal: res.totalAmount ?? payload.estimatedTotal,
+        status: 'pending',
+      });
       clearCart();
     } catch (err) {
       setError(err.message);
@@ -103,7 +108,7 @@ export default function PreOrderPage() {
         <div className="card-surface p-8 text-center">
           <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
           <span className="mt-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-brand-brown">
-            Status: {confirmedOrder.status} (Awaiting Restaurant Confirmation)
+            Status: {formatOrderStatus(confirmedOrder.status)} (Awaiting Restaurant Confirmation)
           </span>
           <h1 className="mt-3 font-display text-3xl font-bold text-brand-brown">
             Pre-Order Request Submitted!
